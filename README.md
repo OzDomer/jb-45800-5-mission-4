@@ -1,39 +1,39 @@
 # Pet Facial Expression Classifier
 
-A ResNet-18 based image classifier that labels pet photos with one of four
-facial expressions: **Angry / Other / Sad / happy**.
+A model that looks at a photo of a pet and says which facial expression it
+shows: **Angry / Other / Sad / happy**.
 
 Dataset: [Pets Facial Expression](https://www.kaggle.com/datasets/anshtanwar/pets-facial-expression-dataset)
-(Kaggle), included in this repository under `data/`.
+from Kaggle. The images are included in this repo under `data/`.
 
-Final model: **94.84% validation accuracy** on 4 classes (random-chance
-baseline: 25%).
+Final model: **94.84% validation accuracy** on 4 classes (random guessing
+would get 25%).
 
-## Getting started
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python train.py      # trains and saves model.pt (about 4 minutes on CPU)
-python predict.py    # classifies every image in samples/
+python train.py      # trains the model and saves model.pt (about 4 minutes on CPU)
+python predict.py    # runs the model on every image in samples/
 ```
 
-Notes:
-- The first `train.py` run downloads the pretrained ResNet-18 weights (~45 MB)
-  once, before epoch 1.
-- Training prints the wall-clock time of every epoch and a total at the end,
-  to keep track of training cost in real time.
-- `train.py` keeps the snapshot with the best *validation* accuracy as
-  `model.pt` (not the last epoch), so a long run never degrades the saved
-  model.
+Good to know:
+- The first time `train.py` runs, it downloads the pretrained ResNet-18
+  weights (~45 MB). This happens once, before epoch 1.
+- Training prints how long every epoch took, and the total time at the end,
+  so you can follow the training cost in real time.
+- `train.py` always saves the epoch with the best validation accuracy, not
+  the last one. So even if training runs too long, the saved model is still
+  the best version.
 
-## Repository layout
+## Repo contents
 
-| Path | Contents |
+| Path | What it is |
 |---|---|
-| `data/<class>/...` | Training material: 1,066 images across 4 class folders (the dataset's train/valid/test splits merged; a duplicate wrapper copy that ships in the Kaggle zip was removed) |
-| `samples/` | Inputs the model has never seen, used by `predict.py` |
-| `train.py` | Single-file training script |
-| `predict.py` | Single-file inference script (accepts a file or a folder; defaults to `samples/`) |
+| `data/<class>/...` | The training images: 1,066 photos in 4 class folders. (The Kaggle zip contains the same images twice - I kept one copy and merged its train/valid/test folders together.) |
+| `samples/` | Images the model never trained on, used by `predict.py` |
+| `train.py` | The training script (one file) |
+| `predict.py` | The prediction script (one file). Give it an image or a folder, or run it with nothing to use `samples/` |
 
 The 11 files in `samples/`:
 - `angry_1.jpg` through `sad_2.jpg` - 8 images that came with the dataset
@@ -45,21 +45,22 @@ The 11 files in `samples/`:
   the dataset - it is there to see what the model does with something
   completely unfamiliar (the closest reasonable answer is `Other`).
 
-## Model
+## The model
 
-ResNet-18 pretrained on ImageNet (transfer learning), with its 1000-class
-output layer replaced by a small classification head
-(`Linear 512 -> 16 -> ReLU -> Linear 16 -> 4`). Training uses a stratified
-80/20 train/validation split, Adam at lr=1e-4, and light augmentation (random
-crop and horizontal flip). The checkpoint stores the class names and the exact
-preprocessing (image size, normalization), so inference always matches
-training.
+I use a ResNet-18 that was already trained on ImageNet (transfer learning),
+and replace its last layer with a small head of my own
+(`Linear 512 -> 16 -> ReLU -> Linear 16 -> 4`). The data is split 80/20 into
+train/validation, with each class split evenly. The optimizer is Adam with
+learning rate 1e-4, plus light augmentation (random crop and horizontal
+flip). The saved model file also remembers the class names and the image
+preprocessing, so `predict.py` always prepares images exactly like training
+did.
 
 ## Calibration, branch by branch
 
-Calibration was done in branches: one change per branch, the resulting model
-quality recorded, and the best branch merged into `main`. All branches are
-pushed.
+I calibrated the training in branches: every branch changes one thing, the
+result is written down, and at the end the best branch was merged into
+`main`. All the branches are pushed.
 
 | Branch | Change | Epochs | Val accuracy | Train time |
 |---|---|---|---|---|
@@ -72,62 +73,68 @@ pushed.
 | exp-7-partial-freeze | only layer4 + head trainable | 12 | 93.43% | 2.0 min |
 | exp-8-augmentation | rotation + color-jitter, longer run | 30 (stopped at 21) | 94.37% | ~8 min |
 
-What each branch showed:
+What happened in each branch:
 
-1. **Branch 1 - baseline.** Frozen pretrained backbone as a feature extractor,
-   small head, few epochs. 53% - above chance, not good enough. A starting
-   point to calibrate from.
-2. **Branch 2 - more epochs.** Same setup, 4x the epochs: 62.9%, but the curve
-   flattens. The frozen backbone is the bottleneck - generic ImageNet features
-   alone cannot separate subtle expressions.
-3. **Branch 3 - unfreeze at the wrong learning rate.** All 11.7M parameters
-   made trainable while keeping the lr that suited a small randomly-initialized
-   head. Epoch-1 validation loss jumped to 11.5 (accuracy near chance): steps
-   that large overwrite the pretrained features before the task can guide
-   them. Finished below the baseline. Conclusion: unfreezing requires a
-   smaller learning rate, not a smaller network.
-4. **Branch 4 - lower learning rate.** One change relative to branch 3:
-   lr 1e-3 -> 1e-4. Epoch-1 validation loss starts at a normal 1.09 and
-   accuracy reaches 84.5%. The entire gain is attributable to step size.
-5. **Branch 5 - longer training at the correct lr.** Same configuration, 12
-   epochs: 94.84%, peaking at epoch 8. After that, train accuracy reaches 100%
-   and validation loss drifts upward (overfitting begins; best-snapshot saving
-   keeps epoch 8). This is the configuration merged into `main`.
-6. **Branch 6 - wider head.** 16 -> 256 neurons: 93.9%. With train accuracy
-   already at 100%, extra capacity had nothing left to fit and only added room
-   to memorize. Head width is not the bottleneck.
-7. **Branch 7 - partial freeze.** conv1 through layer3 frozen, only layer4 and
-   the head trainable: 93.4% at half the training time, with the most stable
-   late-run validation curve. A useful speed/accuracy trade-off, but branch 5
-   keeps the accuracy lead.
-8. **Branch 8 - augmentation.** After branches 5-7 plateaued with train
-   accuracy at 100%, the model stopped being the constraint - the 853 training
-   images did. Rotation and color-jitter delayed memorization (train accuracy
-   took 18 epochs to saturate instead of 8), but the validation peak (94.37%
-   at epoch 13) did not beat branch 5. Synthetic variety postpones overfitting;
-   it does not raise the ceiling.
+1. **Branch 1 - baseline.** The ResNet stays frozen and is only used as a
+   feature extractor, with a small head on top, 3 epochs. Got 53% - better
+   than guessing, but not good.
+2. **Branch 2 - more epochs.** Same setup with 12 epochs: 62.9%, and the
+   improvement was slowing down. The frozen ResNet was the limit - its
+   general ImageNet features are not enough for telling apart subtle
+   expressions.
+3. **Branch 3 - unfreeze with the wrong learning rate.** I made the whole
+   ResNet trainable but kept the learning rate from before (1e-3). In the
+   first epoch the validation loss exploded to 11.5 and accuracy dropped to
+   almost random. Steps that big destroy the pretrained weights before the
+   model gets a chance to learn. It finished below the baseline. Lesson:
+   after unfreezing, the learning rate has to go down.
+4. **Branch 4 - lower the learning rate.** Only one change from branch 3:
+   lr 1e-3 -> 1e-4. Now the first epoch already looks normal, and accuracy
+   jumped to 84.5%. Since the learning rate was the only change, all of the
+   improvement came from it.
+5. **Branch 5 - train longer at the correct lr.** Same setup, 12 epochs:
+   94.84%, with the best epoch at 8. After epoch 8 the model reached 100% on
+   the training set and the validation loss started going up - classic
+   overfitting. The script kept epoch 8. This is the version merged into
+   `main`.
+6. **Branch 6 - wider head.** 16 -> 256 neurons: 93.9%. The model was already
+   at 100% on the training set, so more neurons had nothing new to learn -
+   they only made memorizing easier. Head size was not the problem.
+7. **Branch 7 - partial freeze.** Freeze most of the ResNet and train only
+   the last block (layer4) and the head: 93.4%, in half the training time. A
+   nice trade between speed and accuracy, but branch 5 was still more
+   accurate.
+8. **Branch 8 - augmentation.** After branches 5-7 all got stuck around
+   93-95% with 100% on training, the problem was clearly not the model
+   anymore - it was the amount of data (853 training images). Augmentation
+   (random rotation and color changes) makes every epoch see slightly
+   different images, so memorizing gets harder. It did work in that sense -
+   the model needed 18 epochs to reach 100% on training instead of 8 - but
+   the best validation score (94.37%) still did not pass branch 5. Making the
+   images more varied delays the memorizing, but it does not add real new
+   information.
 
-## Model selection
+## Why branch 5 was merged
 
-Branch 5 was merged into `main`: the highest validation accuracy, a ~4-minute
-training run, and every alternative direction - more head capacity, fewer
-trainable parameters, stronger augmentation - recorded as a branch that did
-not improve on it.
+It has the best validation accuracy, it trains in about 4 minutes, and every
+other direction I tried - bigger head, fewer trainable parameters,
+augmentation - is documented in its own branch and did not beat it.
 
 ## Limitations
 
-- **Sad is the hardest class.** Sad and Angry pet faces share features (droopy
-  eyes, lowered posture), and Sad images tend to be predicted as Angry. The
-  web sad-cat photo in `samples/` is misclassified by the final model; it is
-  left there deliberately and documented here.
-- **Validation is probably slightly optimistic.** The dataset contains
-  near-duplicate shots of the same pets; a random split can place siblings on
-  both sides. The held-out `samples/` images are the harder, truer test.
-- **~95% appears to be this dataset's ceiling.** Several different
-  configurations (branches 5-8) plateaued at 93-95% while fitting the training
-  set perfectly. With about 1,000 images and subjectively-labeled expressions,
-  further gains would come from more and cleaner real data rather than from
-  additional tuning.
-- Out-of-distribution inputs (such as the shark) receive plausible but
-  unstable answers across retrainings - expected behavior for inputs far
-  outside the training distribution.
+- **Sad is the hardest class.** Sad and angry pet faces look similar (droopy
+  eyes, low posture), so Sad images often get predicted as Angry. The
+  sad-cat photo in `samples/` is one the final model gets wrong. I left it
+  there on purpose and I am noting it here.
+- **The validation score is probably a bit optimistic.** The dataset has some
+  near-identical photos of the same pets, and a random split can put such a
+  pair on both sides. The `samples/` images are the harder, more honest
+  test.
+- **Around 95% looks like the maximum for this dataset.** Several different
+  setups (branches 5-8) all stopped at 93-95% while scoring 100% on the
+  training set. With only ~1,000 images, and expression labels that are
+  partly a matter of opinion, the real way to improve is more (and cleaner)
+  data - not more tuning.
+- On images that look nothing like the dataset (like the shark), the answers
+  are reasonable but can change between retrainings. That is expected for
+  inputs so far from the training data.
