@@ -36,12 +36,14 @@ Notes:
 | `predict.py` | Single-file inference script (accepts a file or a folder; defaults to `samples/`) |
 
 The 11 files in `samples/`:
-- `angry_1.jpg` through `sad_2.jpg` - 8 images held out of `data/` before
-  training; filenames state the true class so results are easy to verify.
-- `web_happy_dog.jpeg`, `web_sad_cat.jpeg`, `web_shark.jpeg` - photos from the
-  open web, fully outside the dataset. The shark is an out-of-distribution
-  stress test: there are no sharks in the training data, so the closest
-  reasonable answer is `Other`.
+- `angry_1.jpg` through `sad_2.jpg` - 8 images that came with the dataset
+  download. I set them aside instead of putting them in `data/`, so the model
+  never sees them during training. Each filename says the real class, which
+  makes it easy to check whether a prediction is right.
+- `web_happy_dog.jpeg`, `web_sad_cat.jpeg`, `web_shark.jpeg` - 3 photos I
+  added myself from the web. The shark is not a pet and appears nowhere in
+  the dataset - it is there to see what the model does with something
+  completely unfamiliar (the closest reasonable answer is `Other`).
 
 ## Model
 
