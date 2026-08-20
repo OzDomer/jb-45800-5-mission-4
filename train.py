@@ -33,10 +33,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data_dir", type=Path, default=Path("data"),
                    help="Folder with one sub-folder per class.")
     p.add_argument("--output", type=Path, default=Path("model.pt"))
-    p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--hidden", type=int, default=16,
                    help="Neurons in the classification head's hidden layer.")
-    p.add_argument("--unfreeze", action="store_true",
+    p.add_argument("--unfreeze", action="store_true", default=True,
                    help="Also fine-tune the ResNet backbone (default: frozen).")
     p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1e-3)
