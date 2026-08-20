@@ -34,7 +34,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--data_dir", type=Path, default=Path("data"),
                    help="Folder with one sub-folder per class.")
     p.add_argument("--output", type=Path, default=Path("model.pt"))
-    p.add_argument("--epochs", type=int, default=12)
+    p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--hidden", type=int, default=16,
                    help="Neurons in the classification head's hidden layer.")
     p.add_argument("--unfreeze", action="store_true", default=True,
@@ -63,9 +63,14 @@ def build_model(hidden: int, num_classes: int, unfreeze: bool) -> nn.Module:
 
 
 def make_datasets(data_dir: Path, image_size: int, val_split: float, seed: int):
+    # Stronger augmentation: the model never sees the exact same image twice,
+    # which delays memorization and lets a longer training run keep paying off.
     train_tf = transforms.Compose([
         transforms.RandomResizedCrop(image_size, scale=(0.75, 1.0)),
         transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(12),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2,
+                               saturation=0.2, hue=0.05),
         transforms.ToTensor(),
         transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
     ])

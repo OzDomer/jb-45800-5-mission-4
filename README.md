@@ -33,3 +33,6 @@ accuracy as `model.pt`; `predict.py` rebuilds the architecture and loads it.
 | exp-3-unfreeze | UNFROZEN ResNet-18 + 16-neuron head (lr still 1e-3) | 3 | 49.30% | ~1 min |
 | exp-4-lower-lr | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4 | 3 | 84.51% | 0.8 min (measured) |
 | exp-5-longer-finetune | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4 | 12 | 94.84% | 4.0 min (measured) |
+| exp-6-wider-head | UNFROZEN ResNet-18 + 256-neuron head, lr=1e-4 | 12 | 93.90% | 3.8 min (measured) |
+| exp-7-partial-freeze | ResNet-18: only layer4 + 16-neuron head trainable, lr=1e-4 | 12 | 93.43% | 2.0 min (measured) |
+| exp-8-augmentation | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4, rotation+color-jitter aug | 30 (stopped at 21) | 94.37% | ~8 min (stopped early) |
