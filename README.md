@@ -41,9 +41,9 @@ The 11 files in `samples/`:
   never sees them during training. Each filename says the real class, which
   makes it easy to check whether a prediction is right.
 - `web_happy_dog.jpeg`, `web_sad_cat.jpeg`, `web_shark.jpeg` - 3 photos I
-  added myself from the web. The shark is not a pet and appears nowhere in
-  the dataset - it is there to see what the model does with something
-  completely unfamiliar (the closest reasonable answer is `Other`).
+  added myself from the internet, they were not part of the dataset. The
+  shark is there to see what the model does with something completely
+  unfamiliar (the closest reasonable answer is `Other`).
 
 ## Try your own photo
 
