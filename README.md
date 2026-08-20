@@ -32,3 +32,4 @@ accuracy as `model.pt`; `predict.py` rebuilds the architecture and loads it.
 | exp-2-more-epochs | frozen ResNet-18 + 16-neuron head | 12 | 62.91% | ~3 min |
 | exp-3-unfreeze | UNFROZEN ResNet-18 + 16-neuron head (lr still 1e-3) | 3 | 49.30% | ~1 min |
 | exp-4-lower-lr | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4 | 3 | 84.51% | 0.8 min (measured) |
+| exp-5-longer-finetune | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4 | 12 | 94.84% | 4.0 min (measured) |
