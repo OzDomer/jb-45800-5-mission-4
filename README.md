@@ -45,6 +45,22 @@ The 11 files in `samples/`:
   the dataset - it is there to see what the model does with something
   completely unfamiliar (the closest reasonable answer is `Other`).
 
+## Try your own photo
+
+Two ways to test the model on a photo of yours:
+
+```bash
+# option 1: give predict.py the path to the photo
+python predict.py --input path/to/your-photo.jpg
+
+# option 2: drop the photo into samples/ and run with no arguments
+python predict.py
+```
+
+You can also point it at a whole folder and it will classify every image
+inside: `python predict.py --input my_folder`. Supported formats: jpg, jpeg,
+png, bmp, webp.
+
 ## The model
 
 I use a ResNet-18 that was already trained on ImageNet (transfer learning),
