@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import random
+import time
 from pathlib import Path
 
 import torch
@@ -133,7 +134,9 @@ def main() -> None:
     optimizer = torch.optim.Adam(trainable, lr=args.lr)
 
     best_val_acc = -1.0
+    train_start = time.perf_counter()
     for epoch in range(1, args.epochs + 1):
+        epoch_start = time.perf_counter()
         model.train()
         run_loss, correct, total = 0.0, 0, 0
         for images, labels in train_loader:
@@ -149,9 +152,10 @@ def main() -> None:
 
         train_loss, train_acc = run_loss / total, correct / total
         val_loss, val_acc = evaluate(model, val_loader, criterion, device)
+        epoch_seconds = time.perf_counter() - epoch_start
         print(f"Epoch {epoch:02d}/{args.epochs} | "
               f"train loss {train_loss:.4f} | train acc {train_acc:.2%} | "
-              f"val loss {val_loss:.4f} | val acc {val_acc:.2%}")
+              f"val loss {val_loss:.4f} | val acc {val_acc:.2%} | {epoch_seconds:.0f}s")
 
         # Keep only the best-validation snapshot -- that IS "the model".
         if val_acc > best_val_acc:
@@ -170,6 +174,7 @@ def main() -> None:
 
     print(f"\nBest validation accuracy: {best_val_acc:.2%}")
     print(f"Model saved to: {args.output}")
+    print(f"Total training time: {(time.perf_counter() - train_start) / 60:.1f} min")
 
 
 if __name__ == "__main__":
