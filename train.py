@@ -50,8 +50,12 @@ def parse_args() -> argparse.Namespace:
 def build_model(hidden: int, num_classes: int, unfreeze: bool) -> nn.Module:
     # Pretrained ResNet-18 body = a ready-made image feature extractor.
     model = models.resnet18(weights=ResNet18_Weights.DEFAULT)
-    if not unfreeze:
-        for param in model.parameters():
+    # Partial freeze: trust ImageNet's low/mid-level features (conv1..layer3)
+    # as-is, and fine-tune only the last block (layer4) + the head. Fewer
+    # trainable parameters = less capacity to overfit a small dataset, and
+    # backward passes are cheaper because gradients stop at layer4.
+    for name, param in model.named_parameters():
+        if not name.startswith("layer4"):
             param.requires_grad = False
     # Swap the 1000-class ImageNet head for our own small head.
     model.fc = nn.Sequential(
@@ -126,7 +130,7 @@ def main() -> None:
     val_loader = DataLoader(val_ds, batch_size=args.batch_size)
 
     model = build_model(args.hidden, len(class_names), args.unfreeze).to(device)
-    print(f"Backbone: {'fine-tuned' if args.unfreeze else 'frozen'} | "
+    print(f"Backbone: partial fine-tune (layer4 + head only) | "
           f"head hidden neurons: {args.hidden}")
 
     criterion = nn.CrossEntropyLoss()
