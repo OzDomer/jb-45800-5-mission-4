@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--unfreeze", action="store_true", default=True,
                    help="Also fine-tune the ResNet backbone (default: frozen).")
     p.add_argument("--batch_size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--val_split", type=float, default=0.2)
     p.add_argument("--image_size", type=int, default=224)
     p.add_argument("--seed", type=int, default=42)

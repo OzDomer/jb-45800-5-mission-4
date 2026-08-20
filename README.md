@@ -28,6 +28,7 @@ accuracy as `model.pt`; `predict.py` rebuilds the architecture and loads it.
 
 | Branch | Architecture | Epochs | Best val accuracy | ~CPU train time |
 |---|---|---|---|---|
-| exp-1-baseline | frozen ResNet-18 + 16-neuron head | 3 | 53.05% | ~3 min |
-| exp-2-more-epochs | frozen ResNet-18 + 16-neuron head | 12 | 62.91% | ~13 min |
-| exp-3-unfreeze | UNFROZEN ResNet-18 + 16-neuron head (lr still 1e-3) | 3 | 49.30% | ~9 min |
+| exp-1-baseline | frozen ResNet-18 + 16-neuron head | 3 | 53.05% | ~1 min |
+| exp-2-more-epochs | frozen ResNet-18 + 16-neuron head | 12 | 62.91% | ~3 min |
+| exp-3-unfreeze | UNFROZEN ResNet-18 + 16-neuron head (lr still 1e-3) | 3 | 49.30% | ~1 min |
+| exp-4-lower-lr | UNFROZEN ResNet-18 + 16-neuron head, lr=1e-4 | 3 | 84.51% | 0.8 min (measured) |
