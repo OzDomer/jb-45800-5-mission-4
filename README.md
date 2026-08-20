@@ -29,3 +29,4 @@ accuracy as `model.pt`; `predict.py` rebuilds the architecture and loads it.
 | Branch | Architecture | Epochs | Best val accuracy |
 |---|---|---|---|
 | exp-1-baseline | frozen ResNet-18 + 16-neuron head | 3 | 53.05% |
+| exp-2-more-epochs | frozen ResNet-18 + 16-neuron head | 12 | 62.91% |
