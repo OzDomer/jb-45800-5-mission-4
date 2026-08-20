@@ -1,1 +1,31 @@
 # jb-45800-5-mission-4
+
+Pet facial-expression classifier: **Angry / Other / Sad / happy**.
+Dataset: [Pets Facial Expression](https://www.kaggle.com/datasets/anshtanwar/pets-facial-expression-dataset) (Kaggle), committed in this repo under `data/`.
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python train.py      # trains and saves model.pt
+python predict.py    # classifies every image in samples/ (foreign inputs)
+```
+
+## Repo layout
+
+- `data/<class>/...` -- the full training material (4 classes, ~1,066 images)
+- `samples/` -- **foreign inputs** for `predict.py`: images held out of `data/`,
+  never seen during training. Filenames state the true class so results are
+  easy to verify (e.g. `angry_1.jpg`).
+
+## Model
+
+ResNet-18 pretrained on ImageNet as a feature extractor, with a small custom
+classification head. `train.py` keeps the snapshot with the best validation
+accuracy as `model.pt`; `predict.py` rebuilds the architecture and loads it.
+
+## Calibration results
+
+| Branch | Architecture | Epochs | Best val accuracy |
+|---|---|---|---|
+| exp-1-baseline | frozen ResNet-18 + 16-neuron head | 3 | 53.05% |
